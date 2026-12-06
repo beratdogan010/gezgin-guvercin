@@ -212,7 +212,7 @@
   let ctx = canvas.getContext('2d');
   let scale = 1, viewH = 700, GY = 610;
   let state = 'menu', time = 0, T = 0;
-  let bird, cat, people, seeds, perches, fx, stats, nextPerson, started = false, rivals = [], wind = null, nextGolden = 20, item = null, nextItem = 20, eggs = [], splats = [], bits = [], dog = null, confetti = [], heart = null, nextHeart = 30, heartUsed = false, rain = null;
+  let bird, cat, people, seeds, perches, fx, stats, nextPerson, started = false, rivals = [], wind = null, nextGolden = 20, item = null, nextItem = 20, eggs = [], splats = [], bits = [], dog = null, confetti = [], heart = null, nextHeart = 30, heartUsed = false, rain = null, childTimes = [];
   const progress = store.get('progress', { unlocked: 1, best: {} });
   let sound = store.get('sound', true), music = store.get('music', true);
   for (const k in progress.best) if (typeof progress.best[k] === 'number') progress.best[k] = { time: progress.best[k], stars: 1 };
@@ -365,7 +365,9 @@
     for (let k = 0; k < L.rivals; k++) rivals.push({ x: rnd(40, W - 40), y: rnd(120, GY - 200), dir: Math.random() < 0.5 ? -1 : 1, target: null, rest: 0, col: RCOL[k % RCOL.length], phase: Math.random() * 6, perch: null });
     wind = L.wind ? { next: rnd(L.wind.every[0], L.wind.every[1]), warn: 0, t: 0, dir: 1 } : null;
     nextGolden = rnd(14, 22); item = null; nextItem = rnd(18, 26); eggs = []; splats = []; bits = []; confetti = [];
-    heart = null; nextHeart = rnd(18, 40); heartUsed = false;
+    heart = null; nextHeart = rnd(15, Math.max(30, L.goal * 0.9)); heartUsed = false;
+    // balonlu çocuk bölüm içinde 2-4 kez, rastgele zamanlarda gelir
+    childTimes = Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => rnd(6, Math.max(40, L.goal * 1.1))).sort((a, b) => a - b);
     // 3. bölümden itibaren bazen yağmur yağar, şimşek çakar (karlı Oslo hariç)
     rain = { next: lv >= 2 && !L.snow && Math.random() < 0.5 ? rnd(15, 40) : Infinity, t: 0, bolts: [], nextBolt: 1.5, flash: 0, k: 0 };
     dog = L.dog ? { x: 40, y: GY, vx: 0, dir: 1, mode: 'wander', t: 2, target: 90, calm: 4, energy: 2 + Math.floor(Math.random() * 2), phase: 0, air: false, hvy: 0, lost: 0, fleeCd: 2 } : null;
@@ -430,7 +432,7 @@
       if (!p.balloon) continue;
       const k = p.h * 1.2, bx = p.x - 15 * p.dir * k, by = GY - 141 * k;
       if (Math.hypot(bird.x - bx, bird.y - 10 - by) < 30) {
-        p.balloon = false; bird.laugh = 1.8;
+        p.balloon = false; bird.laugh = 1.8; bird.flip = 0.8;
         // çocuk üzülür ve ağlayarak koşa koşa gider
         p.sad = true; p.mode = 'out'; p.dir = p.x < W / 2 ? -1 : 1; p.speed = 170; sfx('pop'); setTimeout(() => sfx('birdlaugh'), 180);
         for (let j = 0; j < 9; j++) { const a = j / 9 * 6.283; bits.push({ x: bx, y: by, vx: Math.cos(a) * rnd(60, 140), vy: Math.sin(a) * rnd(60, 140) - 40, t: 0 }); }
@@ -438,6 +440,7 @@
       }
     }
     if (bird.laugh > 0) bird.laugh -= dt;
+    if (bird.flip > 0) bird.flip = Math.max(0, bird.flip - dt);
     updateSeeds(dt);
     updateRivals(dt);
     updateItem(dt);
@@ -488,7 +491,10 @@
     if ((nextPerson -= dt) <= 0 && people.length < 2) {
       nextPerson = rnd(L.people[0], L.people[1]);
       const fromLeft = Math.random() < 0.5;
-      const type = PEOPLE[Math.floor(Math.random() * PEOPLE.length)];
+      const wantChild = childTimes.length && T >= childTimes[0] && !people.some((q) => q.type === 'child');
+      if (wantChild) childTimes.shift();
+      const ADULTS = PEOPLE.filter((t) => t !== 'child');
+      const type = wantChild ? 'child' : ADULTS[Math.floor(Math.random() * ADULTS.length)];
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       people.push({ x: fromLeft ? -40 : W + 40, dir: fromLeft ? 1 : -1, stop: type === 'child' ? rnd(110, 290) : rnd(60, 340), mode: 'in', t: 0, throws: type === 'child' ? 4 : Math.random() < 0.6 ? 2 : 1,
                     type, shirt: pick(SHIRTS), hair: type === 'grandpa' ? '#d8d8d8' : pick(HAIRS), skin: pick(['#f1c9a5', '#e0ac82', '#c68a5c', '#8d5a3b']),
@@ -913,7 +919,7 @@
   }
   // her bölümde bir kez, can eksilmişse gökten paraşütle kalp iner; yere düşünce 10 saniye kalır (en fazla 2 can)
   function updateHeart(dt) {
-    if (!heart && !heartUsed && T >= nextHeart && bird.lives < MAX_LIVES) {
+    if (!heart && !heartUsed && T >= nextHeart) {
       heartUsed = true; heart = { x: rnd(50, W - 50), y: 70, rest: null, life: 0 };
       addText(heart.x, 120, 'Can geliyor! ❤️');
     }
@@ -1885,7 +1891,8 @@
     // süper yemde kuş kendi ekseninde dikine döner (genişlik daralıp genişler)
     if (b.eggT > 0 && !spinning) { ctx.translate(0, -12); ctx.rotate(time * 16); ctx.translate(0, 12); }
     ctx.scale(spinning ? Math.cos(time * 34) * 1.4 : b.dir * 1.4, 1.4);
-    if (b.laugh > 0) ctx.translate(Math.sin(time * 40) * 0.7, -Math.abs(Math.sin(time * 16)) * 2.5);
+    if (b.flip > 0) { ctx.translate(0, -12); ctx.rotate(-(1 - b.flip / 0.8) * Math.PI * 2); ctx.translate(0, 12); }
+    else if (b.laugh > 0) ctx.translate(Math.sin(time * 40) * 0.7, -Math.abs(Math.sin(time * 16)) * 2.5);
     const bob = !flying ? Math.abs(Math.sin(time * 9)) * 1.2 : 0;
     // pelerin (gövdenin arkasında dalgalanır)
     if (equip.has('cape')) { const fl = Math.sin(time * (flying ? 14 : 4)) * 3; ctx.fillStyle = '#d7263d'; ctx.beginPath(); ctx.moveTo(6, -19 - bob); ctx.quadraticCurveTo(-10, -22 - bob, -27, -14 - bob + fl); ctx.lineTo(-23, -3 - bob + fl * 0.5); ctx.quadraticCurveTo(-8, -6 - bob, 6, -12 - bob); ctx.fill(); }
