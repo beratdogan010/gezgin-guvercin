@@ -189,7 +189,7 @@
     { name: 'Kırıkkale Çarşı',  theme: 'kkale', goal: 95, decay: 3.2, seedLife: 9.5, goldLife: 6, people: [3.3, 6.1], rivals: 4, wind: { every: [9, 13], power: 100 }, catSpeed: 178 }
   ];
   // 1-2: yalnızca kedi · 3-4: süper yem · 5+: yumurta sepeti · 7+: köpek
-  LEVELS.forEach((l, i) => { if (!l.goldLife) l.goldLife = l.seedLife; l.golden = i >= 2; l.eggs = i >= 4; l.dog = i >= 6; });
+  LEVELS.forEach((l, i) => { if (!l.goldLife) l.goldLife = l.seedLife; l.golden = i >= 2; l.eggs = i >= 3; l.dog = i >= 4; });
   const MAX_LIVES = 2;
   let lv = 0, L = LEVELS[0];
   const G = 520;                // güvercinin süzülürken yerçekimi
@@ -237,7 +237,9 @@
   ];
   let skin = Math.max(0, SKINS.findIndex((k) => k.name === store.get('skin', 'Gri')));
   const equip = new Set(store.get('equip', []));
-  const totalStars = () => Object.values(progress.best).reduce((a, b) => a + (b.stars || 0), 0);
+  // toplam yıldız = bölüm yıldızları + her bölümde en çok patlatılan balon sayısı
+  const totalStars = () => Object.values(progress.best).reduce((a, b) => a + (b.stars || 0) + (b.pops || 0), 0);
+  const MAX_STARS = 10 * 3 + 10 * 4;
   // DENEME MODU: tüm bölümler, renkler ve aksesuarlar açık (kontrol bitince false yapılacak)
   const UNLOCK_ALL = false;
   if (UNLOCK_ALL) progress.unlocked = LEVELS.length;
@@ -359,7 +361,7 @@
     bird = { x: 200, y: LAYOUT[L.theme] ? GY : GY - 30, vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1, perch: LAYOUT[L.theme] ? ground() : perches[2], flap: 0, peck: 0, hunger: HUNGER_START, spin: 0, eggT: 0, eggCd: 0, laugh: 0, lives: MAX_LIVES, inv: 0 };
     cat = { x: 360, y: GY, vx: 0, vy: 0, dir: -1, hop: 0, mode: 'wander', t: 3, target: 300, alert: 0, air: false, calm: 3, phase: 0, energy: 3 + Math.floor(Math.random() * 3) };
     people = []; seeds = []; fx = [];
-    stats = { seeds: 0, time: 0, flaps: 0, escapes: 0 };
+    stats = { seeds: 0, time: 0, flaps: 0, escapes: 0, pops: 0 };
     rivals = [];
     const RCOL = [['#f2f2f2', '#d9d9d9'], ['#a0704a', '#7a5236'], ['#4a4f58', '#30343a'], ['#c9b7a3', '#a8927b']];
     for (let k = 0; k < L.rivals; k++) rivals.push({ x: rnd(40, W - 40), y: rnd(120, GY - 200), dir: Math.random() < 0.5 ? -1 : 1, target: null, rest: 0, col: RCOL[k % RCOL.length], phase: Math.random() * 6, perch: null });
@@ -436,7 +438,7 @@
         // çocuk üzülür ve ağlayarak koşa koşa gider
         p.sad = true; p.mode = 'out'; p.dir = p.x < W / 2 ? -1 : 1; p.speed = 170; sfx('pop'); setTimeout(() => sfx('birdlaugh'), 180);
         for (let j = 0; j < 9; j++) { const a = j / 9 * 6.283; bits.push({ x: bx, y: by, vx: Math.cos(a) * rnd(60, 140), vy: Math.sin(a) * rnd(60, 140) - 40, t: 0 }); }
-        addText(clamp(bx, 50, W - 50), by - 10, 'PAT! 🎈'); addText(clamp(bird.x, 80, W - 80), by - 52, 'Kih kih kih! 😆'); addText(clamp(p.x, 60, W - 60), GY - 70, 'Balonum! 😢');
+        stats.pops++; addText(clamp(bx, 50, W - 50), by - 10, 'PAT! 🎈 +1 ⭐'); addText(clamp(bird.x, 80, W - 80), by - 52, 'Kih kih kih! 😆'); addText(clamp(p.x, 60, W - 60), GY - 70, 'Balonum! 😢');
       }
     }
     if (bird.laugh > 0) bird.laugh -= dt;
@@ -919,22 +921,23 @@
   }
   // her bölümde bir kez, can eksilmişse gökten paraşütle kalp iner; yere düşünce 10 saniye kalır (en fazla 2 can)
   function updateHeart(dt) {
-    if (!heart && !heartUsed && T >= nextHeart) {
+    if (!heart && !heartUsed && bird.lives < MAX_LIVES) {
       heartUsed = true; heart = { x: rnd(50, W - 50), y: 70, rest: null, life: 0 };
       addText(heart.x, 120, 'Can geliyor! ❤️');
     }
     if (!heart) return;
     if (!heart.rest) {
-      const oy = heart.y; heart.y += 90 * dt; heart.x = clamp(heart.x + Math.sin(T * 2.2) * 24 * dt, 20, W - 20);
+      const oy = heart.y; heart.y += 150 * dt; heart.x = clamp(heart.x + Math.sin(T * 2.2) * 24 * dt, 20, W - 20);
       for (const p of perches.concat([ground()])) if (oy <= p.y && heart.y >= p.y && heart.x > p.x && heart.x < p.x + p.w) { heart.rest = p; heart.y = p.y; break; }
-    } else if ((heart.life += dt) > 10) { heart = null; return; }
+    }
+    if ((heart.life += dt) > 10) { heart = null; return; }
     if (Math.hypot(heart.x - bird.x, heart.y - 12 - (bird.y - 10)) < 26) {
       if (bird.lives < MAX_LIVES) { bird.lives++; addText(clamp(bird.x, 50, W - 50), bird.y - 40, '+1 ❤️'); sfx('power'); }
       heart = null;
     }
   }
   function drawHeart() {
-    if (!heart || (heart.rest && heart.life > 7 && Math.floor(time * 8) % 2)) return;
+    if (!heart || (heart.life > 7 && Math.floor(time * 8) % 2)) return;
     ctx.save(); ctx.translate(heart.x, heart.y + (heart.rest ? 0 : Math.sin(time * 3) * 2));
     const hg = ctx.createRadialGradient(0, -12, 2, 0, -12, 30); hg.addColorStop(0, 'rgba(255,170,190,.8)'); hg.addColorStop(1, 'rgba(255,170,190,0)');
     ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, -12, 30, 0, 7); ctx.fill();
@@ -1039,7 +1042,7 @@
     if (typeof i === 'number') { lv = i; L = LEVELS[i]; }
     homeScene = false; buildPark(); audioInit(); reset(); state = 'play'; screen(null); startSong();
     $('hudLevel').textContent = (lv + 1) + ' · ' + L.name;
-    const extra = [lv === 0 ? 'Basılı tut ve uç!' : '', lv === 2 ? 'Parlayan süper yemi kap!' : '', lv === 4 ? 'Gökten yumurta sepeti iner!' : '', lv === 6 ? 'Dikkat: köpek var!' : '', L.rivals ? 'Rakip güvercinler var' : '', L.wind ? 'rüzgâr' : ''].filter(Boolean).join(' · ');
+    const extra = [lv === 0 ? 'Basılı tut ve uç!' : '', lv === 2 ? 'Parlayan süper yemi kap!' : '', lv === 3 ? 'Gökten yumurta sepeti iner!' : '', lv === 4 ? 'Dikkat: köpek var!' : '', L.rivals ? 'Rakip güvercinler var' : '', L.wind ? 'rüzgâr' : ''].filter(Boolean).join(' · ');
     toast('Bölüm ' + (lv + 1) + ' · ' + L.name, extra);
   }
   function showLevels() {
@@ -1049,7 +1052,7 @@
       b.className = open ? '' : 'locked';
       b.append((open ? '' : '🔒 ') + (i + 1) + '. ' + l.name);
       const sm = document.createElement('small'); const best = progress.best[i];
-      sm.textContent = best ? starStr(best.stars) + ' · ' + best.time.toFixed(0) + ' sn' : open ? 'Oyna' : 'Kilitli'; b.append(sm);
+      sm.textContent = best ? starStr(best.stars) + (best.pops ? ' · 🎈' + best.pops : '') + ' · ' + best.time.toFixed(0) + ' sn' : open ? 'Oyna' : 'Kilitli'; b.append(sm);
       if (open) b.addEventListener('click', () => play(i));
       box.append(b);
     });
@@ -1089,9 +1092,9 @@
     $('wFlaps').textContent = stats.flaps;
     $('wEsc').textContent = stats.escapes;
     const rate = rateOf(stats.time, L), prev = progress.best[lv];
-    progress.best[lv] = { time: prev ? Math.min(prev.time, stats.time) : stats.time, stars: Math.max(prev ? prev.stars : 0, rate) };
+    progress.best[lv] = { time: prev ? Math.min(prev.time, stats.time) : stats.time, stars: Math.max(prev ? prev.stars : 0, rate), pops: Math.max(prev ? prev.pops || 0 : 0, stats.pops) };
     $('wRate').textContent = starStr(rate);
-    $('wTotal').textContent = '⭐ Toplam yıldız: ' + totalStars() + '/' + LEVELS.length * 3;
+    $('wTotal').textContent = (stats.pops ? '🎈 Balonlardan +' + stats.pops + ' ⭐ · ' : '') + '⭐ Toplam yıldız: ' + totalStars() + '/' + MAX_STARS;
     const cols = ['#ffd54a', '#f08a24', '#e84b4b', '#5fb15a', '#3c8dbc', '#b27bff', '#ff8fcf'];
     for (let k = 0; k < 90; k++) confetti.push({ x: Math.random() * W, y: -10 - Math.random() * 220, vx: rnd(-40, 40), vy: rnd(50, 150), r: Math.random() * 6, vr: rnd(-6, 6), c: cols[k % cols.length] });
     progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, lv + 2));
@@ -1139,7 +1142,7 @@
   }
   function showHome() {
     homeScene = true; if (ac) setTimeout(() => { if (homeScene && state === 'menu') startSong('home'); }, 120);
-    $('homeStars').textContent = (UNLOCK_ALL ? '🔓 Deneme modu: her şey açık · ' : '') + '⭐ Toplam yıldız: ' + totalStars() + '/' + LEVELS.length * 3 + ' · Açık bölüm: ' + progress.unlocked + '/' + LEVELS.length;
+    $('homeStars').textContent = (UNLOCK_ALL ? '🔓 Deneme modu: her şey açık · ' : '') + '⭐ Toplam yıldız: ' + totalStars() + '/' + MAX_STARS + ' · Açık bölüm: ' + progress.unlocked + '/' + LEVELS.length;
     state = 'menu'; stopSong(); lv = UNLOCK_ALL ? 0 : Math.min(progress.unlocked - 1, LEVELS.length - 1); L = LEVELS[lv]; buildPark(); reset();
     $('playBtn').textContent = !UNLOCK_ALL && progress.unlocked > 1 ? 'Devam et · ' + L.name : 'Oyna';
     screen('homeScreen');

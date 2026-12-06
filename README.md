@@ -32,16 +32,16 @@ Zorluk yavaş yavaş artar:
 - 1. ve 2. bölümde yalnızca kedi vardır.
 - 3. bölümden itibaren rakip güvercinler yemleri kapışır, rüzgâr eser ve parlayan süper yem gelir. Süper yemi yiyen güvercin hortum gibi döner ve çarptığı kediyi savurur.
 - 3. bölümden itibaren bazı bölümlerde yağmur yağar; yerde sarı uyarı çıkan yere şimşek düşer.
-- 5. bölümden itibaren gökten yumurta sepeti iner. Sepeti kapan güvercin her yöne yumurta fırlatır, yumurta çarpan kedi ya da köpek bayılır.
-- 7. bölümden itibaren köpek de gelir. Köpek kediden yavaştır, zıplayamaz ve tırmanamaz.
-- Can kaybedersen her bölümde bir kez gökten kalp iner.
+- 4. bölümden itibaren gökten yumurta sepeti iner. Sepeti kapan güvercin her yöne yumurta fırlatır, yumurta çarpan kedi ya da köpek bayılır.
+- 5. bölümden itibaren köpek de gelir. Köpek kediden yavaştır, zıplayamaz ve tırmanamaz.
+- Bir bölümde ilk kez can kaybettiğinde gökten kalp iner ve 10 saniye kalır.
 - Son bölümden sonra güvercinin dünya turunu anlatan kısa bir final sahnesi vardır.
 
 ## Özellikler
 
 - Her yere özel çizimler, kodla üretilen müzik ve ses efektleri. Dışarıdan dosya kullanılmaz.
 - Kediler, köpekler ve insanlar için komik tepkiler: gülen, yorulan, tembellik eden kedi; balonu patlayınca ağlayan çocuk.
-- Bölüm seçimi, 3 yıldızlı puanlama ve cihazda saklanan ilerleme.
+- Bölüm seçimi, 3 yıldızlı puanlama, çocukların balonlarını patlatınca kazanılan yıldızlar ve cihazda saklanan ilerleme.
 - Toplanan yıldızlarla açılan 7 güvercin rengi ve 6 aksesuar: gözlük, fular, şapka, taç, pelerin, parıltı.
 - Güneşli bir meydanda geçen canlı ana ekran.
 - Telefon, tablet ve bilgisayarda çalışır; internet bağlantısı gerekmez.
