@@ -29,7 +29,7 @@ Aç bir güvercinin parktan Kırıkkale çarşısına kadar dünyanın ünlü ye
 
 Zorluk yavaş yavaş artar:
 
-- 1. ve 2. bölümde yalnızca kedi vardır.
+- 1. ve ii. bölümde yalnızca kedi vardır.
 - 3. bölümden itibaren rakip güvercinler yemleri kapışır, rüzgâr eser ve parlayan süper yem gelir. Süper yemi yiyen güvercin hortum gibi döner ve çarptığı kediyi savurur.
 - 3. bölümden itibaren bazı bölümlerde yağmur yağar; yerde sarı uyarı çıkan yere şimşek düşer.
 - 4. bölümden itibaren gökten yumurta sepeti iner. Sepeti kapan güvercin her yöne yumurta fırlatır, yumurta çarpan kedi ya da köpek bayılır.
