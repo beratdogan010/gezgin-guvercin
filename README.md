@@ -2,8 +2,7 @@
 
 Aç bir güvercinin parktan Kırıkkale çarşısına kadar dünyanın ünlü yerlerini gezdiği, yem toplayıp kediden kaçtığı bir tarayıcı oyunu. Ücretsiz ve reklamsızdır.
 
-**Oyna:** https://beratdogan010.github.io/gezgin-guvercin/
-
+**Oyna:**      https://beratdogan010.github.io/gezgin-guvercin/
 
 **GooglePlay:** https://play.google.com/store/apps/details?id=com.beratdogan.gezginguvercin
 
