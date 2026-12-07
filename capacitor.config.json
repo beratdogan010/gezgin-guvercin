@@ -1,0 +1,6 @@
+{
+  "appId": "com.beratdogan.gezginguvercin",
+  "appName": "Gezgin Güvercin",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" }
+}

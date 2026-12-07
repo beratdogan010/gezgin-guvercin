@@ -2343,6 +2343,21 @@
   showHome();
   requestAnimationFrame(loop);
 
+  // Android uygulamasında: geri tuşu oyunu duraklatır, menülerde ana ekrana döner, ana ekranda uygulamadan çıkar;
+  // uygulama arka plana alınınca oyun duraklar ve ses kesilir
+  try {
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (capApp && capApp.addListener) {
+      capApp.addListener('backButton', () => {
+        if (state === 'play') pause();
+        else if (!$('homeScreen').hidden) exitGame();
+        else showHome();
+      });
+      capApp.addListener('pause', () => { if (state === 'play') pause(); if (ac) ac.suspend(); });
+      capApp.addListener('resume', () => { if (ac && state !== 'pause') ac.resume(); });
+    }
+  } catch (e) { /* tarayıcıda çalışıyor */ }
+
   if (location.hash === '#test') {
     window.__guv = { LEVELS, get rivals() { return rivals; }, get people() { return people; }, get wind() { return wind; }, play, tap, press, release, step, get state() { return state; }, get bird() { return bird; }, get cat() { return cat; }, get dog() { return dog; }, get rain() { return rain; }, get heart() { return heart; }, get endT() { return endT; }, get song() { return song; }, get mg() { return musicGain ? musicGain.gain.value : -1; }, get seeds() { return seeds; },
       get stats() { return stats; }, get T() { return T; }, get GY() { return GY; }, get perches() { return perches; }, consts: { W } };
