@@ -4,7 +4,7 @@ Aç bir güvercinin parktan Kırıkkale çarşısına kadar dünyanın ünlü ye
 
 **Oyna:**      https://beratdogan010.github.io/gezgin-guvercin/
 
-**GooglePlay:** https://play.google.com/store/apps/details?id=com.beratdogan.gezginguvercin
+**G.Play:** https://play.google.com/store/apps/details?id=com.beratdogan.gezginguvercin
 
 ## Nasıl oynanır
 
